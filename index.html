@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hospital Resource Load Balancer</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <div class="app">
+
+    <!-- ── HEADER ── -->
+    <header class="header">
+      <div class="header-left">
+        <h1>Hospital Resource Load Balancer</h1>
+        <p>City General Hospital &mdash; AI-powered real-time allocation</p>
+      </div>
+      <div class="header-right">
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+          <span class="theme-icon" id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark mode</span>
+        </button>
+        <div class="live">
+          <div class="live-dot"></div>
+          <span>Live</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── TABS ── -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="predictor">Inflow predictor</button>
+      <button class="tab" data-tab="allocator">Allocator</button>
+      <button class="tab" data-tab="alerts">
+        Alerts <span class="alert-count" id="alertCount">0</span>
+      </button>
+    </nav>
+
+    <!-- ── TAB: DASHBOARD ── -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <p class="section-title">Resource status</p>
+      <div class="cards-grid" id="dashCards"></div>
+
+      <p class="section-title">Quick stats</p>
+      <div class="stats-row">
+        <div class="stat-card"><p class="stat-label">Patients today</p><p class="stat-val">142</p></div>
+        <div class="stat-card"><p class="stat-label">Avg wait time</p><p class="stat-val">18 min</p></div>
+        <div class="stat-card"><p class="stat-label">Discharges</p><p class="stat-val">27</p></div>
+        <div class="stat-card"><p class="stat-label">Emergencies</p><p class="stat-val">9</p></div>
+        <div class="stat-card"><p class="stat-label">Occupancy rate</p><p class="stat-val" id="occupancyRate">--</p></div>
+      </div>
+    </section>
+
+    <!-- ── TAB: PREDICTOR ── -->
+    <section id="tab-predictor" class="tab-panel">
+      <p class="section-title">Select time window</p>
+      <div class="controls">
+        <div class="control-group">
+          <label class="control-label">Day type</label>
+          <select id="daySelect">
+            <option value="weekday">Weekday (Mon–Fri)</option>
+            <option value="weekend">Weekend (Sat–Sun)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label class="control-label">Time of day</label>
+          <select id="timeSelect">
+            <option value="morning">Morning (6am–12pm)</option>
+            <option value="afternoon">Afternoon (12pm–6pm)</option>
+            <option value="evening">Evening (6pm–10pm)</option>
+            <option value="night">Night (10pm–6am)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label class="control-label">Condition</label>
+          <select id="seasonSelect">
+            <option value="normal">Normal</option>
+            <option value="flu">Flu season</option>
+            <option value="heatwave">Heatwave</option>
+            <option value="festival">Festival / holiday</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div>
+          <p class="result-big" id="predCount">--</p>
+          <p class="result-sub">predicted patients</p>
+        </div>
+        <div class="result-right">
+          <span class="badge" id="loadBadge">--</span>
+          <p class="result-desc" id="resultDesc">Select options above to see prediction.</p>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <p class="chart-title">Hourly patient arrivals (predicted)</p>
+        <div id="chartBars"></div>
+      </div>
+    </section>
+
+    <!-- ── TAB: ALLOCATOR ── -->
+    <section id="tab-allocator" class="tab-panel">
+
+      <p class="section-title">Current capacity</p>
+      <div class="controls">
+        <div class="control-group">
+          <label class="control-label">Available beds</label>
+          <div class="slider-row">
+            <input type="range" min="10" max="200" value="48" id="bedsSlider" />
+            <span class="slider-val" id="bedsVal">48</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="control-label">Doctors on duty</label>
+          <div class="slider-row">
+            <input type="range" min="2" max="30" value="11" id="docsSlider" />
+            <span class="slider-val" id="docsVal">11</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="control-label">Nurses on duty</label>
+          <div class="slider-row">
+            <input type="range" min="5" max="80" value="22" id="nursesSlider" />
+            <span class="slider-val" id="nursesVal">22</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="control-label">Predicted patients</label>
+          <div class="slider-row">
+            <input type="range" min="10" max="200" value="80" id="patientsSlider" />
+            <span class="slider-val" id="patientsVal">80</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="control-label">ICU beds</label>
+          <div class="slider-row">
+            <input type="range" min="1" max="40" value="7" id="icuSlider" />
+            <span class="slider-val" id="icuVal">7</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="control-label">Operating rooms</label>
+          <div class="slider-row">
+            <input type="range" min="1" max="20" value="3" id="orSlider" />
+            <span class="slider-val" id="orVal">3</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="section-title">Allocation analysis</p>
+      <div class="alloc-grid" id="allocGrid"></div>
+
+      <div class="rec-box">
+        <p class="rec-title">Recommendations</p>
+        <div id="recList"></div>
+      </div>
+    </section>
+
+    <!-- ── TAB: ALERTS ── -->
+    <section id="tab-alerts" class="tab-panel">
+      <p class="section-title">Active alerts</p>
+      <div class="alert-list" id="alertList"></div>
+    </section>
+
+  </div><!-- /.app -->
+
+  <!-- JS files loaded at bottom so HTML is ready first -->
+  <script src="js/dashboard.js"></script>
+  <script src="js/predictor.js"></script>
+  <script src="js/allocator.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>
